@@ -577,7 +577,7 @@ Avoid: bare term→definition rows (that's the glossary), and prose paragraphs (
 
 Create it on every run unless the user opted out at Step 4 — it is a standard deliverable, not an add-on, so never ask permission and never offer it afterwards as an extra. It derives from what you just wrote — never re-read `full_text.txt` for it.
 
-- `exam.md` — exam paper + answer notes + coverage note. From `chapters/`: hand them to the bundled [`references/exam-ready/SKILL.md`](references/exam-ready/SKILL.md) (or an installed `exam-ready` when the host has it) and write its output verbatim, else follow the same shape yourself; ~150 tokens per unit block + ~150 per question + ~300 header, hard stop ~5,000 (~7,500 CJK chars / 20,000 Latin); `DEPTH=reference` → half. Contract: **`references/exam.md`**.
+- `exam.md` — exam paper + answer notes + coverage note. From `chapters/`: hand them to the bundled [`references/exam-ready.md`](references/exam-ready.md) (or an installed `exam-ready` when the host has it) and write its output verbatim, else follow the same shape yourself; ~150 tokens per unit block + ~150 per question + ~300 header, hard stop ~5,000 (~7,500 CJK chars / 20,000 Latin); `DEPTH=reference` → half. Contract: **`references/exam.md`**.
 
 ### `systematic-summary.md` — faithful per-source summary *(default on)*
 

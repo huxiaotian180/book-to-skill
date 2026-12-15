@@ -13,7 +13,7 @@ generated in every run (`EXAM=1` unless the user opts out at Step 4).
 
 Two acceptable paths, same output:
 
-1. **Preferred — hand off to the bundled study/exam skill** ([`exam-ready/SKILL.md`](exam-ready/SKILL.md), or an installed `exam-ready` when the host can see one): pass it the chapter files as *the material* and the Chapter Index as *the scope*, then write its output into `exam.md` verbatim. Do not re-format what it returns.
+1. **Preferred — hand off to the bundled study/exam skill** ([`exam-ready.md`](exam-ready.md), or an installed `exam-ready` when the host can see one): pass it the chapter files as *the material* and the Chapter Index as *the scope*, then write its output into `exam.md` verbatim. Do not re-format what it returns.
 2. **Fallback — write it yourself** using `## Output shape` below. Never invent a third structure.
 
 Either way the rules in this file still apply — a delegate that wants outside knowledge does not override `## Coverage honesty`.
