@@ -120,7 +120,7 @@ For each chapter returned by `pending_chapters(session)`:
    - `$SKILLS_HOME/<skill_name>/glossary.md` (alphabetized key terms, max 1,500 tokens)
    - `$SKILLS_HOME/<skill_name>/patterns.md` (techniques & design patterns, max 2,000 tokens)
    - `$SKILLS_HOME/<skill_name>/cheatsheet.md` (decision rules, trade-offs, thresholds, smells, max 1,200 tokens)
-   - `$SKILLS_HOME/<skill_name>/exam.md` — default; same contract as `references/exam.md` (hand the written chapters to `exam-ready` when it is available), never from stored raw prose
+   - `$SKILLS_HOME/<skill_name>/exam.md` — default; same contract as `references/exam.md` (hand the written chapters to the bundled `references/exam-ready/SKILL.md`, or an installed `exam-ready` when available), never from stored raw prose
    - `$SKILLS_HOME/<skill_name>/systematic-summary.md` — default; same contract as `references/systematic-summary.md`, one `# <Source Title>` block per source, derived from the written `chapters/` plus targeted synthesis (no stored raw prose to quote verbatim, so mark anything you cannot locate exactly as paraphrase rather than quoting it)
 2. **Coverage & provenance metadata (Contract D):**
    - Compute `coverage = build_coverage_report(session)` (yielding `chapters_total`, `chapters_done`, `chapters_incomplete`, `chapters_failed`, `missing_sections`, `truncated_sections`, `completeness_status` in `{"complete", "partial", "degraded"}`, and `warnings`).
