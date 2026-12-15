@@ -4,6 +4,8 @@
 
 <h1 align="center">book-to-skill</h1>
 
+<p align="center"><strong>Beyond Books. From human knowledge to measurable Agent Skills.</strong></p>
+
 <p align="center">
   <a href="README.md"><strong>English</strong></a> ·
   <a href="README.ru.md">Русский</a> ·
@@ -44,16 +46,16 @@
 </p>
 
 <p align="center">
-  <strong>24×–51× fewer tokens than dumping the book into context</strong> to answer one question, measured on real books (<a href="docs/performance.md#the-discovery-loop-tax">how it's measured</a>).
+  <strong>Compile books and documentation into structured, on-demand agent skills.</strong>
 </p>
 
-> 💖 **Keep book-to-skill moving forward:** Maintained independently in personal time (1,100+ tests, community PR reviews, security hardening, and releases like v2.0). If this project saves you engineering hours or tokens, **[sponsor its maintenance on GitHub →](https://github.com/sponsors/virgiliojr94)**
+> 💖 **Keep book-to-skill moving forward:** Maintained independently in personal time (1,247 tests passing, 26 skipped, on master `f5b0c05`; community PR reviews, security hardening, and releases like v2.0). If this project saves you engineering hours or tokens, **[sponsor its maintenance on GitHub →](https://github.com/sponsors/virgiliojr94)**
 
 **How it works, in 3 steps:**
 
-1. **Point or Search** — give it a local file/folder (`/book-to-skill ./my-book.pdf`) **or** search remotely via MCP (`/book-to-skill search "Pro Git"`).
+1. **Point or Search** — give it a file or folder on disk, file mode with no MCP (`/book-to-skill ./my-book.pdf`) **or** search remotely via MCP (`/book-to-skill search "Pro Git"`).
 2. **It distills** the book into a skill — frameworks, decision rules, anti-patterns, and per-chapter files. Structure, not a summary.
-3. **Your agent loads it on demand** — ask `/my-book replication` and it reads the right chapter and answers from the real content, no hallucination.
+3. **Your agent loads it on demand** — ask `/my-book replication` and it reads the right chapter and answers from the chapter text it loads. Answer accuracy is not measured yet.
 
 ---
 
@@ -70,7 +72,7 @@ The usual workarounds don't help:
 
 **book-to-skill solves this by turning the book into a structured skill your agent loads on demand.**
 
-Once installed, you just type `/your-book-slug replication` and the agent reads the right chapter and answers from the actual content. No hallucination. No digging through PDFs. The book becomes part of your workflow.
+Once installed, you just type `/your-book-slug replication` and the agent reads the right chapter and answers from the chapter text. No digging through PDFs. The book becomes part of your workflow.
 
 Works with any host that supports the open [Agent Skills](https://github.com/agentskills/agentskills) standard — GitHub Copilot CLI, Amp, Claude Code, Codex, Hermes Agent, OpenCode, and OpenClaw all read the same `SKILL.md` format.
 ---
@@ -109,7 +111,7 @@ If you re-open a document often enough to wish you'd memorized it, it's a candid
 
 ## 🧾 The Discovery Loop Tax
 
-A PDF-reading agent doesn't just read — it *navigates*: it re-fetches the ToC, backtracks, and re-processes all of it on every turn. book-to-skill pays that structuring cost **once**, at conversion, so queries stay proportional to the answer — **24×–51× fewer tokens** than dumping the book into context, measured on real books.
+A PDF-reading agent doesn't just read — it *navigates*: it re-fetches the ToC, backtracks, and re-processes all of it on every turn. book-to-skill pays that structuring cost **once**, at conversion, so queries stay proportional to the answer — fewer tokens per query than dumping the book into context. Dump side counted with tiktoken on two real books; book-to-skill side assumed at ~5,000 tokens, not measured, so the ratio is an estimate (see docs/performance.md).
 
 📊 **Full methodology, numbers, and per-book tables → [docs/performance.md](docs/performance.md#the-discovery-loop-tax)**
 
@@ -234,7 +236,8 @@ The extractor tries tools in order per format and uses the first available. If n
 
 ```
 book-to-skill/
-├── SKILL.md                  # Skill definition + step-by-step generator spec
+├── SKILL.md                  # Skill definition + Steps 0-6 (input, extraction, cost estimate, destination)
+├── GENERATION.md             # Steps 7-11 + Update/Fold-in Workflow + Quality Rules — loaded on-demand
 ├── references/
 │   └── search-and-read.md    # Lazy-loaded Mode 2 MCP Search & Read protocol + setup
 ├── scripts/
@@ -249,10 +252,11 @@ book-to-skill/
 ├── tools/
 │   ├── discovery_tax.py      # Measures token cost vs context-dump / discovery loop
 │   ├── scan_generated_skill.py # Prompt-injection & safety scanner for generated skills
-│   └── validate_skill.py     # Checks generated SKILL.md across 6 host lenses
-├── tests/                    # 1,100+ pytest tests (parsers, security, offline mock MCP E2E)
+│   ├── validate_skill.py     # Checks generated SKILL.md across 6 host lenses
+│   └── ground_check.py       # Fidelity gate: claims land in their chapters + counts match lists (Step 9.5b)
+├── tests/                    # 1,247 pytest tests, passing at f5b0c05 (parsers, security, offline mock MCP E2E)
 ├── docs/
-│   ├── performance.md        # Measured benchmarks, discovery tax, cost
+│   ├── performance.md        # Token counts (measured) vs estimates, discovery tax, cost
 │   └── architecture.md       # Pipeline + component map
 ├── CHANGELOG.md              # Release history (semver)
 ├── CONTRIBUTING.md           # Dev setup, PR conventions, release process
@@ -286,7 +290,7 @@ When in doubt, follow the license or terms of the source document. This project 
 `book-to-skill` is free, MIT-licensed, and maintained independently on personal time. Keeping it reliable across 7 agent hosts takes steady engineering:
 
 - **Reviewing and verifying community PRs** one by one against real regressions
-- **Maintaining 1,100+ automated tests** across Python 3.9–3.13, Linux/Windows, and parser fallbacks
+- **Maintaining 1,247 automated tests** (passing at `f5b0c05`, 26 skipped) across Python 3.9–3.13, Linux/Windows, and parser fallbacks
 - **Security hardening & new capabilities** (prompt-injection sanitization, DOCX/EPUB guards, and v2.0 MCP Search & Read)
 - **Multilingual chapter support & documentation**
 

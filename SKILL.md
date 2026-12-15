@@ -441,7 +441,7 @@ If the skill already exists, prompt the user to choose:
 2. **Overwrite** — delete and regenerate the skill from scratch.
 3. **Rename** — append `-2` or use a different custom slug.
 
-If the user selects **Update / Fold-in**, proceed immediately to the **Update / Fold-in Workflow** section after Step 2.5 (skipping Steps 3, 4, 6, 7, 8, 9).
+If the user selects **Update / Fold-in**, proceed immediately to the **Update / Fold-in Workflow** section in [GENERATION.md](GENERATION.md) (skipping Steps 3, 4, 6, 7, 8, 9) — load that file now, since Mode 4 does not pass through Step 2.5.
 
 ---
 

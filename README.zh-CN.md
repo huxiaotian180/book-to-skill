@@ -4,6 +4,8 @@
 
 <h1 align="center">book-to-skill</h1>
 
+<p align="center"><strong>超越书籍。从人类知识到可度量的 Agent Skills。</strong></p>
+
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="README.ru.md">Русский</a> ·
@@ -12,8 +14,8 @@
 </p>
 
 > **翻译说明。** 以[英文 README](README.md) 为准。本翻译可能落后于 `master`。  
-> 与英文版同步于 commit [`907be50`](https://github.com/virgiliojr94/book-to-skill/commit/907be508ee17428fea0179f9996bde80e5282a0f)（2026-08-31）。  
-> 查看差异：`git log 907be50..master -- README.md`
+> 与英文版同步于 commit [`125ee21`](https://github.com/virgiliojr94/book-to-skill/commit/125ee21)（2026-12-08）。  
+> 查看差异：`git log 125ee21..master -- README.md`
 
 <p align="center">
 <strong>将任意技术书籍、文档文件夹或资料集合，转换为统一的 Agent Skill——可在 GitHub Copilot CLI、Amp、Claude Code、Hermes Agent 或 OpenCode, OpenClaw 中随时学习、查阅并在工作中使用。</strong></p>
@@ -45,14 +47,14 @@
 </p>
 
 <p align="center">
-  <strong>回答一个问题时，比把整本书丢进上下文少消耗 24×–51× 的 token</strong>，基于真实书籍测量（<a href="docs/performance.md#the-discovery-loop-tax">测量方法</a>）。
+  <strong>将书籍和文档编译为结构化、按需加载的 Agent skill。</strong>
 </p>
 
 **三步上手：**
 
-1. **指定**文件、文件夹或 glob —— `/book-to-skill ./my-book.pdf`
+1. **指定**磁盘上的文件或文件夹，无 MCP 的文件模式 —— `/book-to-skill ./my-book.pdf`
 2. **提炼**成 skill —— 框架、决策规则、反模式，以及按章节拆分的文件。提取的是结构，不是摘要。
-3. **Agent 按需加载** —— 输入 `/my-book replication`，它会读取对应章节，基于真实内容回答，避免幻觉。
+3. **Agent 按需加载** —— 输入 `/my-book replication`，它会读取对应章节，基于它加载的章节文本回答。回答准确性尚未测量。
 
 ---
 
@@ -69,7 +71,7 @@
 
 **book-to-skill 把书变成结构化 skill，Agent 按需加载。**
 
-安装后，输入 `/your-book-slug replication`，Agent 会读取对应章节，基于实际内容回答。没有幻觉，不用翻 PDF。书成为你工作流的一部分。
+安装后，输入 `/your-book-slug replication`，Agent 会读取对应章节，基于章节文本回答，不用翻 PDF。书成为你工作流的一部分。
 
 兼容任何支持开放 [Agent Skills](https://github.com/agentskills/agentskills) 标准的宿主 —— GitHub Copilot CLI、Amp、Claude Code、Hermes Agent 和 OpenCode, OpenClaw 都读取相同的 `SKILL.md` 格式。
 ---
@@ -107,7 +109,7 @@
 
 ## 🧾 Discovery Loop Tax（发现循环税）
 
-读 PDF 的 Agent 不只是读 —— 它还要*导航*：反复获取目录、回溯、每一轮重新处理。book-to-skill 在转换时**一次性**支付结构化成本，查询时 token 与答案规模成正比 —— 比把书丢进上下文**少 24×–51×**，基于真实书籍测量。
+读 PDF 的 Agent 不只是读 —— 它还要*导航*：反复获取目录、回溯、每一轮重新处理。book-to-skill 在转换时**一次性**支付结构化成本，查询时 token 与答案规模成正比 —— 每次查询的 token 少于把整本书丢进上下文（“整本丢进上下文”一侧基于两本真实书籍计数；book-to-skill 一侧假设约 5,000 token，并非实测，因此比值是估计，见 docs/performance.md）。
 
 📊 **完整方法论、数据与逐书表格 → [docs/performance.md](docs/performance.md#the-discovery-loop-tax)**
 
