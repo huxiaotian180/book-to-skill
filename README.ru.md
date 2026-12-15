@@ -85,6 +85,8 @@
 | `glossary.md` | Ключевые термины + refs | ~1,500 tokens |
 | `patterns.md` | Techniques, algorithms, patterns | ~2,000 tokens |
 | `cheatsheet.md` | Decision tables / quick rules | ~1,000 tokens |
+| `exam.md` | Экзаменационные вопросы, тезисы ответов, охват | ~5,000 tokens |
+| `systematic-summary.md` | Дословная сводка по структуре и нумерации источника (без оценок; не пересказ глав) | ~2,000 tokens |
 
 **Chapter files on-demand** — не жрут skill budget, пока не спросите тему.
 

@@ -85,6 +85,8 @@
 | `glossary.md` | 关键术语，按字母排序并附章节引用 | ~1,500 tokens |
 | `patterns.md` | 所有技巧、算法与设计模式 | ~2,000 tokens |
 | `cheatsheet.md` | 决策表与快速参考规则 | ~1,000 tokens |
+| `exam.md` | 自测卷，含答案要点与覆盖说明 | ~5,000 tokens |
+| `systematic-summary.md` | 忠实还原型总结，沿用原文结构与编号（零评价，不是章节改写） | ~2,000 tokens |
 
 **章节文件按需加载** —— 在你问到相关主题之前，不会占用 skill 预算。
 

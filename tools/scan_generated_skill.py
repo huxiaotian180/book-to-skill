@@ -23,7 +23,14 @@ from typing import Iterable, Sequence
 MAX_SKILL_FILES = 1_000
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_TOTAL_BYTES = 20 * 1024 * 1024
-SUPPORTING_FILENAMES = ("glossary.md", "patterns.md", "cheatsheet.md")
+SUPPORTING_FILENAMES = (
+    "glossary.md",
+    "patterns.md",
+    "cheatsheet.md",
+    "exam.md",
+    "systematic-summary.md",
+    "系统化总结.md",
+)
 
 # Reuse the extractor's invisible-code-point set instead of duplicating it, so
 # the two injection defenses cannot drift apart. They previously did: the
@@ -336,7 +343,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         for relative in skipped:
             print(f"  SKIP {_terminal_safe(relative)}")
         print(
-            "  Scope is SKILL.md, glossary/patterns/cheatsheet, and chapters/. "
+            "  Scope is SKILL.md, glossary/patterns/cheatsheet/exam/systematic-summary, and chapters/. "
             "Move generated content there to have it scanned."
         )
 

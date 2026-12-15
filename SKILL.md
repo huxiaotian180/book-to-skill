@@ -36,6 +36,8 @@ Books contain crystallized expertise: frameworks, principles, and techniques tha
 
 **Preserve the author's precision.** Frameworks often have specific names for reasons. "The 5 Whys" isn't interchangeable with "ask why multiple times." Capture the exact formulation.
 
+**Two layers, on purpose.** The toolkit files (`chapters/`, `patterns.md`, `cheatsheet.md`) are the working layer — rewritten so the agent can act on them. `systematic-summary.md` is the fidelity layer — it reproduces the source's own modules, order and numbering with zero commentary, so the author's framework survives intact. Both ship in every skill; neither replaces the other (`references/systematic-summary.md`).
+
 **Layer depth appropriately.** Simple books → simple skills. Complex books with 10+ frameworks → skills with reference files and on-demand chapters.
 
 ---
@@ -47,7 +49,7 @@ Local paths (Input Mode 1, default — no MCP required) and remote search (Input
 ### 1. Full Conversion (Default)
 **Trigger:** User provides one or more document/directory/glob paths without special instructions
 **Action:** Run all steps below (Steps 0–9)
-**Output:** Complete skill with SKILL.md, chapters/, glossary, patterns, cheatsheet
+**Output:** Complete skill with SKILL.md, chapters/, glossary, patterns, cheatsheet, exam.md, systematic-summary.md, plus the kept `full_text.txt` + `verify_quotes.py` (Step 8)
 
 ### 2. Analyze Only
 **Trigger:** User says "analyze", "just extract", or "I want to review before generating"
@@ -57,17 +59,17 @@ Local paths (Input Mode 1, default — no MCP required) and remote search (Input
 ### 3. Generate from Prior Analysis
 **Trigger:** User has existing analysis notes or previously ran analyze-only
 **Action:** Skip Steps 0–3, use the provided analysis as input, run Steps 4–9
-**Output:** Skill files from the provided analysis
+**Output:** Skill files from the provided analysis (incl. exam.md, systematic-summary.md)
 
 ### 4. Update / Fold-in (Existing Skill)
 **Trigger:** User provides one or more new source paths and indicates they want to update an existing skill (either by pointing to the existing skill folder, providing a skill slug that already exists in `SKILLS_HOME`, or explicitly requesting an update).
 **Action:** Run Step 0 (out-of-scope check), Step 1 (validate inputs), Step 1.5 (identify book type), and Step 2 (extract new files). Then skip to Step 5 (identify/detect existing skill path) and run the **Update / Fold-in Workflow** to merge the new content into the existing skill files.
-**Output:** Updated existing skill with new/revised chapter summaries and merged indexes/glossaries.
+**Output:** Updated existing skill with new/revised chapter summaries, merged indexes/glossaries, re-derived exam.md, and a per-source block appended to systematic-summary.md.
 
 ### 5. Search & Read (Input Mode 2 — MCP)
 **Trigger:** `/book-to-skill search <query>` (or user asks to search/find a book remotely when an MCP provider is available)
 **Action:** Check MCP availability in Step 0, then read `references/search-and-read.md` only when Mode 2 Search & Read is triggered and follow its incremental MCP workflow (MCP discovery, confirmation, incremental chapter synthesis, Steps 8–11).
-**Output:** Same skill layout (`SKILL.md`, `chapters/`, `glossary.md`, `patterns.md`, `cheatsheet.md`) without saving a full raw book file.
+**Output:** Same skill layout (`SKILL.md`, `chapters/`, `glossary.md`, `patterns.md`, `cheatsheet.md`, `exam.md`, `systematic-summary.md`) without saving a full raw book file.
 
 ---
 
@@ -293,14 +295,14 @@ Read this run's `metadata.json` (the `Meta ->` path from the extraction output) 
    ⏱  Estimated time: ~<N> minutes
 
 📁 Files to be generated/updated:
-   SKILL.md + chapter files + glossary + patterns + cheatsheet
+   SKILL.md + chapter files + glossary + patterns + cheatsheet + 系统化总结
 
 ➡  Proceed with Full Conversion / Update? (or type "analyze only" to preview first)
 ```
 
 **How to estimate:**
 - Input tokens ≈ `estimated_tokens` from metadata × 1.3 (prompts overhead per chapter pass)
-- Output tokens ≈ chapters × per-chapter budget + 4,000 (SKILL.md) + 4,500 (glossary + patterns + cheatsheet)
+- Output tokens ≈ chapters × per-chapter budget + 4,000 (SKILL.md) + 4,500 (glossary + patterns + cheatsheet) + 系统化总结 (no cap — budget ~2,000/source floor, grows with the source's module count)
   - Per-chapter budget midpoint by `BOOK_TYPE` (DEPTH is decided later in Step 4 and can raise it): `text` ≈ 1,000, `technical` ≈ 1,800. If the user has already indicated reference-only vs deep study, use the matching row of the Step 7 matrix.
 - Cost: report the token counts and multiply by the user's current per-1M-token input/output rates. Do NOT hardcode dollar figures — model names and prices change; if you show one, label it an estimate and date it.
 
@@ -381,6 +383,8 @@ Before generating, ask the user:
 > 2. Think with the author's mental models
 > 3. Reference specific chapters and concepts
 > 4. All of the above"
+
+`EXAM` and `SUMMARY` default to **1** — every conversion produces the exam paper and the faithful per-source summary as standard files (Step 8), with no prompt and no trigger word needed. Set either to `0` only on an explicit opt-out (`不要试卷` / `不要系统化总结`, `--no-exam` / `--no-summary`, `BOOK_TO_SKILL_EXAM=0` / `BOOK_TO_SKILL_SUMMARY=0`); never skip them because the user did not mention them. Neither substitutes for chapters — read `references/exam.md` / `references/systematic-summary.md` before generating.
 
 Use the answer to weight what gets highlighted in the SKILL.md Core section.
 
@@ -534,6 +538,12 @@ Create `$SKILLS_HOME/<skill_name>/chapters/ch<NN>-<slug>.md` using the structure
 
 ## Step 8 — Generate supporting files
 
+### File naming — fixed English, never localized
+
+Every generated file and directory keeps a fixed ASCII name: `SKILL.md`, `chapters/`, `glossary.md`, `patterns.md`, `cheatsheet.md`, `exam.md`, `systematic-summary.md`. The skill directory itself is an ASCII slug too (`<author>-<concept>` or a hyphenated title).
+
+File names never follow the content language: a Chinese-language skill still uses `systematic-summary.md`, never `系统化总结.md`; a Japanese one uses `glossary.md`, never `用語集.md`. Chinese (or any CJK) belongs in the body text and in user-facing trigger words — asking for `系统化总结` loads `systematic-summary.md` — never in a path, a heading that doubles as a file name, or a cross-link target. Renaming a generated file to a localized variant is a defect, not a preference.
+
 ### glossary.md
 Create `$SKILLS_HOME/<skill_name>/glossary.md`:
 - Every significant term from the book, alphabetically sorted
@@ -563,6 +573,47 @@ Avoid: bare term→definition rows (that's the glossary), and prose paragraphs (
 - Format mostly as compact tables and decision rules; the content you'd want on a single printed page kept beside you while working.
 - Max 1,200 tokens.
 
+### `exam.md` — exam paper & answer notes *(default on)*
+
+Create it on every run unless the user opted out at Step 4 — it is a standard deliverable, not an add-on, so never ask permission and never offer it afterwards as an extra. It derives from what you just wrote — never re-read `full_text.txt` for it.
+
+- `exam.md` — exam paper + answer notes + coverage note. From `chapters/`: hand them to `exam-ready` when the host has it and write its output verbatim, else follow the same shape yourself; ~150 tokens per unit block + ~150 per question + ~300 header, hard stop ~5,000 (~7,500 CJK chars / 20,000 Latin); `DEPTH=reference` → half. Contract: **`references/exam.md`**.
+
+### `systematic-summary.md` — faithful per-source summary *(default on)*
+
+The only layer that reproduces the source instead of rewriting it: same modules, same order, same numbering, zero commentary. It exists so a reader who never opened the book still sees the author's own framework — `chapters/` shows what to *do*, this file shows what was *said*.
+
+- One file per skill at `$SKILLS_HOME/<skill_name>/systematic-summary.md`; one `# <Source Title>` block per source (separated by `---`), never a `summaries/` directory and never a merged single block for several sources.
+- **Source header line.** One blockquote directly under `# <Source Title>` carries the material's form, author, duration and page count, plus the transcript-quality note, closing on `｜忠实还原：沿用原模块与编号，零评价`. Every field is traced to the run's `metadata.json` or the material's own words — a field you cannot source is omitted, never estimated. This line is the only home for such meta: the summary block never restates what the material is, how long it runs, or who it was delivered to.
+- Four blocks per source: `一、全文总结` → `二、逐部分还原` (reuse the source's own headings and numbering; 并列项逐条保留, 误区成对, 对比 ≥3 组用表, 案例压成「情境—决策—行动—结果—启示」) → `三、关系总结` (only if the source draws it) → `四、核心结论` (only when the final stretch adds a closing claim the summary block does not already carry; it is deleted, never padded, when it only repeats the 核心主张 or is pure course logistics). Block headings carry exactly one ordinal — when the source's parts are the top level, each takes its own number together with the source's own part name (`## 二、<part name>`), never two at once (`## 二、第一部分：…`).
+- **`一、全文总结` is a question–answer skeleton, not prose**: one line per top-level part as `<the source's own question>？——<what it does or delivers>`, a blockquote for any named set the part delivers (names only, no gloss), one bridging sentence when the items relate to each other or to a named framework, and a closing `核心主张：` blockquote that answers 贯穿线是什么. Case chains, principle lists and prerequisites stay in `二`. Enumerate the parts `① ②` there so the block never competes with the heading numbering.
+- **No hard length cap — fidelity first.** The file grows with the source's own module count (a 24-page lecture with six modules and seven contrast pairs runs long; a short article stays short). Compress wording, never an item: if a module, case or numbered point would have to be dropped to save space, keep it. **This layer does not shrink with `DEPTH=reference`**.
+- **Every part must read as an answer, not a topic list.** A part heading is a question and its sections are the steps. Put one short lead paragraph right under each part heading naming the question (in the author's wording) and the chain of steps with the section numbers they cover (`1—4 → 5 → 6—9 …`), and make every `###` title name what that section contributes to the chain — a claim, a turn, an action — instead of a topic label (`案例与背景` → `开场：先看一家很赚钱的公司`). Self-test: the part heading plus all its titles, read in order, must reproduce the argument; if they read as a noun list, retitle the sections and add the lead. Titles may change freely, numbers and order may not.
+- **Optional readability tier: one lead sentence per section** *(default off)*. The file normally ships as quote cards — maximally auditable, minimally readable. Turn this on when the user asks for it (`每节先给一句结论`, `读起来太像资料卡`, `要能直接读`): one 25–45-character sentence of your own immediately under each `###` saying what the section establishes (not `本节讲的是…`, no evaluation, no new fact or number), quotes left untouched below it, applied to every section at once. A half-applied tier reads worse than none.
+- **Audit the skeleton separately from the quotes** *(the failure mode that survives every quote check)*. A summary can be perfectly quoted and still structurally wrong. Run these six checks after drafting, in this order: (1) **chain closes** — expand every range in a part lead and compare it as a set with that part's actual `###` numbers; a gap means the lead is stale, so re-derive it; (2) **closing blocks carry the source** — `核心结论` is optional and must earn its place: it quotes the final stretch only when that stretch says something `一` does not already say, and it is removed rather than padded when the stretch only repeats the 核心主张 or is pure course logistics; `关系总结` must carry the `→` direction when the source draws one (two columns alone turn a relation into a false parallel); (3) **no compression inversion** — compress in the order `叙事 → 重复 → 客套 → 定义/编号项` (definitions last, never), so a mostly-enumerative part never ends proportionally shorter than a mostly-narrative one; (4) **one section = one step** — a section at ~2× the part's median length usually holds two steps and should be split at the source's own turn; (5) **one numbering system per level** — `###` carries the structural number, a source's own enumeration inside a section switches shape (`①` / `第一，`), and a `##` heading carries exactly one ordinal (`## 二、第一部分：…` is wrong); (6) **the summary block is a skeleton, not prose** — every part is one question-and-answer line, named sets stand alone, the block closes on the source's own proposition, and no line retells a case chain that `二` already carries. Full checklist F–L in `references/systematic-summary.md`.
+- Derive from the chapters you just wrote, then read the source span (the run's `full_text.txt`) for quotes, numbers and cases — no grep budget, never reconstruct a quotation from memory.
+- **Leave out what is not about the subject.** Course logistics — hour/module allocation, class and exam schedules, attendance, enrolment/fees, livestream instructions, TA-versus-coach role intros — never enters the summary, even when the source numbers it or gives it its own paragraph. The test: if dropping it does not hurt the reader's understanding of the author's framework, drop it. Content that merely *rides on* logistics stays (the answer about "when will the fee pay off" is kept for its point about becoming a whole person, not for the fee).
+- **Never write source labels** (`（原文）`, `（原文清单）`, `（原稿称）`, `（原文如此）`). The file already *is* the faithful reproduction, so the label is a duplicate claim. The one exception: when a reader could mistake a transcript artefact for your own typo, say so without those words — `（转写如此）`, `（人名转写作「杜威」）`.
+- This is the intentional inverse of Quality Rule #1: fidelity beats density here. Keep it out of `SKILL.md`'s Core Frameworks — link it from `Supporting Files` only.
+
+Contract: **`references/systematic-summary.md`**.
+
+### Keep `full_text.txt` + `verify_quotes.py` and audit the quotes *(default on)*
+
+- Copy the run's `full_text.txt` into `$SKILLS_HOME/<skill_name>/full_text.txt` and `scripts/verify_quotes.py` from this converter next to it (`cp`, then `cmp` the text copy). Both stay in the skill; only the workdir is removed in Step 10.
+- Run `"$PYTHON_BIN" "$SKILLS_HOME/<skill_name>/verify_quotes.py"` — it checks that every `"…"` in `systematic-summary.md` is locatable in `full_text.txt` (whitespace, punctuation, OCR radical variants and ligatures ignored; `…` or `;` splits a span into pieces). Every MISS is a misquote: fix the quote from the source, never the corpus. Do not report success with `miss` > 0; put the `checked N … miss 0` line in the Step 10 report.
+- Opt out with `不保留原文` / `--no-full-text` / `BOOK_TO_SKILL_FULL_TEXT=0`; Mode 2 always opts out (no raw text exists). Without a kept copy, the `Full text:` line points at the source file as before.
+- Update / Fold-in: append the new run's text to the existing `full_text.txt` (keep the extractor's `SOURCE:` boundary line) before re-running the script, so earlier sources' quotes still resolve.
+
+### Correct confirmed wrong words in the kept `full_text.txt`
+
+Transcripts of live talks (and OCR'd scans) contain wrong words. Handle them by certainty, never by guess:
+
+- **Confirmed error → fix the corpus.** Only when the error is objectively verifiable — a person's name, book/company/product name, term or number whose correct form is unambiguous and can be checked (e.g. 讲稿「季奇」→ 季琦, 「魏晋之美」→《华住之美》, 「左辉」→ 左晖). Edit the kept `full_text.txt` so the wrong form no longer appears, apply the same wording in `systematic-summary.md` / `chapters/`, and record every change in the Step 10 report as `错词修正：原文「X」→「Y」(行号)`. Quote-checking runs against the corrected corpus, so a later quote of the corrected form resolves and a quote of the old wrong form must not appear.
+- **Not confirmed → keep the original and flag it.** If there is any doubt about what the correct form is (a garbled number, a name you cannot verify, an ambiguous homophone), do not rewrite anything. Keep the original wording in `full_text.txt` and `systematic-summary.md`, and report it as `存疑原文：「X」(行号，疑为「Y」，未核实)` in the Step 10 report so the reader can judge.
+- OCR radical/ligature variants (`客戶`→客户, `⻓`→长, `⻢`→马) are glyph variants, not wrong words: leave them in the corpus (`verify_quotes.py` already tolerates them) and use the normal form in chapters and cheatsheets.
+- The SKILL.md header note reflects the outcome: `错词已修正：季奇→季琦、魏晋之美→《华住之美》` when fixed, `存疑原文：「…」(未核实)` when not.
+
 ---
 
 ## Step 9 — Generate the master SKILL.md
@@ -588,6 +639,7 @@ description: "Knowledge base from \"<Full Title>\" by <Author(s)>. Use when appl
 - **Without arguments** — load core frameworks for reference
 - **With a topic** — ask about `replication`, `pricing`, or another indexed topic; I find and read the relevant chapter
 - **With chapter** — ask for `ch05`; I load that specific chapter
+- **Faithful summary** — ask for `系统化总结`; I load the source-structured summary (in the author's own numbering, not a chapter rewrite)
 - **Browse** — ask "what chapters do you have?" to see the full index
 
 When you ask about a topic not covered in Core Frameworks below, I will read
@@ -623,7 +675,10 @@ the relevant chapter file before answering.
 - [glossary.md](glossary.md) — all key terms with definitions
 - [patterns.md](patterns.md) — all techniques and design patterns
 - [cheatsheet.md](cheatsheet.md) — quick reference tables and decision guides
-- Full text: `<output_text from metadata.json>` — grep it for depth the chapter files omit (local extraction, not shipped)
+<if SUMMARY=1: - [systematic-summary.md](systematic-summary.md) — faithful per-source summary in the source's own structure and numbering (zero commentary; not a chapter rewrite)>
+<if EXAM=1: - [exam.md](exam.md) — exam paper with answer notes and a coverage note, sourced strictly from the chapters (says what the material does not cover)>
+<if full text kept: - Full text: [full_text.txt](full_text.txt) — kept extraction of `<source path>` (<N> chars, <method>); grep it for depth the chapter files omit; quotes audited by [verify_quotes.py](verify_quotes.py). Local copy only — excluded when publishing (Step 11)>
+<else: - Full text: `<output_text from metadata.json>` — grep it for depth the chapter files omit (local extraction, not shipped)>
 
 ---
 
@@ -635,7 +690,7 @@ or ask the agent directly.
 <if images_dropped > 5: state that N source images were not read>
 ```
 
-*(For Mode 2 Search & Read, omit the `Full text:` line and append the provenance & coverage summary from `references/search-and-read.md` under `Scope & Limits`.)*
+*(For Mode 2 Search & Read, use the `else` form of the `Full text:` line with the source file path, and append the provenance & coverage summary from `references/search-and-read.md` under `Scope & Limits`.)*
 
 ---
 
@@ -694,7 +749,8 @@ fi
 
 Remove **the work directory this run actually used** — the `Workdir ->` path from the
 extraction output, which is also stored as `workdir` in `metadata.json`. Never delete a
-directory you did not create: another extraction may be running beside yours.
+directory you did not create: another extraction may be running beside yours. When the full
+text was kept, confirm the copy first (`cmp "$WORKDIR/full_text.txt" "$SKILLS_HOME/<skill_name>/full_text.txt"`) and copy it again if `cmp` differs.
 
 ```bash
 # WORKDIR is the path this run reported; quote it in case of spaces.
@@ -735,6 +791,9 @@ Files generated:
   glossary.md      — key terms                 (~X tokens)
   patterns.md      — techniques & patterns     (~X tokens)
   cheatsheet.md    — quick reference           (~X tokens)
+<if generated:  systematic-summary.md   — faithful per-source summary (~X tokens)>
+<if generated:  exam.md          — exam + answer notes        (~X tokens)>
+<if kept:      full_text.txt    — kept source text (~X chars); verify_quotes.py — quote audit (checked N, miss 0)>
   ─────────────────────────────────────────────────────
   Total skill size: ~X tokens (loaded on-demand, not all at once)
 
@@ -800,7 +859,7 @@ If the user declines, stop here. Requirements: the `gh` CLI, authenticated (chec
 
 If accepted:
 
-1. Add a repo `README.md` inside `$SKILLS_HOME/<skill_name>/` (never overwrite an existing file) — the skill title, a one-paragraph description ("Agent skill generated from *<Title>* by <Author> with [book-to-skill](https://github.com/virgiliojr94/book-to-skill)"), the install command from step 3 below, the file inventory, and a note that the content is synthesized summaries, not the book text.
+1. Add a repo `README.md` inside `$SKILLS_HOME/<skill_name>/` (never overwrite an existing file) — the skill title, a one-paragraph description ("Agent skill generated from *<Title>* by <Author> with [book-to-skill](https://github.com/virgiliojr94/book-to-skill)"), the install command from step 3 below, the file inventory, and a note that the content is synthesized summaries, not the book text. When `full_text.txt` is kept, also write a `.gitignore` containing `full_text.txt` so the raw text is never committed, whatever the visibility.
 2. Initialize the skill folder as a git repository and create the remote (default repo name `<skill_name>`; let the user override — some prefer a `<skill_name>-skill` suffix). **Nested-repo guard:** first check whether the skill folder already sits inside a git repository (`git -C "$SKILLS_HOME/<skill_name>" rev-parse --show-toplevel` — always the case for project-local roots like `.claude/skills/`). If it does, do NOT `git init` in place: the outer repository would record the folder as an embedded repo (gitlink, mode 160000) without `.gitmodules`, and fresh clones of the outer project would silently omit the skill. Instead, copy the skill folder to a scratch directory, run the commands below from the copy, and tell the user the published repo — not the project-local folder — is the remote's working copy.
 
 ```bash
@@ -870,6 +929,8 @@ For each new or revised chapter:
   - Read existing `$SKILLS_HOME/<skill_name>/cheatsheet.md`.
   - Extract new comparison rules, decision tables, or parameter guides.
   - Integrate them cleanly into the cheatsheet structure.
+- **Regenerate the analysis layer (always)**: re-derive `exam.md` after the chapter changes — add it if this skill predates it — so questions about removed units drop out (`references/exam.md`).
+- **Update `systematic-summary.md` (always)**: append a `# <Source Title>` block for genuinely new sources; for a revised source, edit only its own block and re-verify every quoted span. Add the file if the skill predates it, and never rewrite another source's block (`references/systematic-summary.md`). Then append the new run's text to `full_text.txt` (see Step 8) and run `verify_quotes.py` until it reports `miss 0`.
 
 ### 5. Re-generate the Master SKILL.md
 Update the master skill file `$SKILLS_HOME/<skill_name>/SKILL.md`:
@@ -885,11 +946,11 @@ Once the files are successfully written and merged, run **Step 9.5**, then proce
 
 ## Quality Rules
 
-1. **Extract structure, not summaries** — capture named frameworks, exact formulations, anti-patterns; not chapter recaps
+1. **Extract structure, not summaries** — capture named frameworks, exact formulations, anti-patterns; not chapter recaps. One deliberate exception: `systematic-summary.md` is a faithful, structure-preserving reproduction by design (`references/systematic-summary.md`) — it never replaces `chapters/`
 2. **Preserve the author's precision** — "The 5 Whys" ≠ "ask why multiple times"; keep exact naming
 3. **Density over completeness** — a 1,000-token summary beats a 10,000-token excerpt
 4. **Practitioner voice** — write "Use X when Y", not "The book explains X"
 5. **Front-load SKILL.md** — compaction keeps the first 5,000 tokens; most important content comes first
 6. **Chapter files are on-demand** — they don't count against skill budget until loaded
-7. **Never copy raw book text** — always synthesize, summarize, extract signal
+7. **Never copy raw book text** into the synthesized files — always synthesize, summarize, extract signal. The one kept copy is `full_text.txt`, stored only as the corpus `verify_quotes.py` audits quotes against (Step 8), never quoted from into chapters
 8. **Topic index is critical** — it's how the agent navigates to the right chapter file

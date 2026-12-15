@@ -4,7 +4,7 @@
 
 ## Overview & Non-Negotiable Boundaries
 
-Mode 2 builds the **exact same skill output** as Mode 1 (`SKILL.md`, `chapters/`, `glossary.md`, `patterns.md`, `cheatsheet.md`) without downloading or permanently storing a raw book file:
+Mode 2 builds the **exact same skill output** as Mode 1 (`SKILL.md`, `chapters/`, `glossary.md`, `patterns.md`, `cheatsheet.md`, `exam.md`, `systematic-summary.md`) without downloading or permanently storing a raw book file:
 
 - **Host-invoked MCP only:** The host coding agent calls MCP tools (`search`, `get_details`, `read`). Never call MCP `download`, never save `full_text.txt`, and never write raw book prose into `remote_session.json` or provenance metadata.
 - **Python zero-network helpers (`book_to_skill.remote`):** Deterministic stdlib-only offline helpers implement the frozen contracts across six modules:
@@ -120,6 +120,8 @@ For each chapter returned by `pending_chapters(session)`:
    - `$SKILLS_HOME/<skill_name>/glossary.md` (alphabetized key terms, max 1,500 tokens)
    - `$SKILLS_HOME/<skill_name>/patterns.md` (techniques & design patterns, max 2,000 tokens)
    - `$SKILLS_HOME/<skill_name>/cheatsheet.md` (decision rules, trade-offs, thresholds, smells, max 1,200 tokens)
+   - `$SKILLS_HOME/<skill_name>/exam.md` — default; same contract as `references/exam.md` (hand the written chapters to `exam-ready` when it is available), never from stored raw prose
+   - `$SKILLS_HOME/<skill_name>/systematic-summary.md` — default; same contract as `references/systematic-summary.md`, one `# <Source Title>` block per source, derived from the written `chapters/` plus targeted synthesis (no stored raw prose to quote verbatim, so mark anything you cannot locate exactly as paraphrase rather than quoting it)
 2. **Coverage & provenance metadata (Contract D):**
    - Compute `coverage = build_coverage_report(session)` (yielding `chapters_total`, `chapters_done`, `chapters_incomplete`, `chapters_failed`, `missing_sections`, `truncated_sections`, `completeness_status` in `{"complete", "partial", "degraded"}`, and `warnings`).
    - Compute `provenance = build_remote_provenance(candidate, session, policy, coverage=coverage)` (guaranteed free of raw prose; `storage_mode="incremental_ephemeral_no_full_text"`).

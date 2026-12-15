@@ -86,6 +86,8 @@ Running `/book-to-skill your-book.pdf` (or a folder, glob, or list of files) cre
 | `glossary.md` | Every key term, alphabetically sorted with chapter refs | ~1,500 tokens |
 | `patterns.md` | All techniques, algorithms, and design patterns | ~2,000 tokens |
 | `cheatsheet.md` | Decision tables and quick-reference rules | ~1,000 tokens |
+| `exam.md` | Exam paper with answer notes and a coverage note | ~5,000 tokens |
+| `systematic-summary.md` | Faithful per-source summary in the source's own structure and numbering (zero commentary; not a chapter rewrite) | ~2,000 tokens |
 
 **Chapter files are loaded on-demand** — they don't count against the skill budget until you ask about that topic.
 
